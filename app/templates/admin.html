@@ -1,0 +1,114 @@
+{% extends 'base.html' %}{% block title %}Admin — BLTrace{% endblock %}{% block content %}<section
+    class="page-heading"><span class="eyebrow">PANEL PENGELOLA</span>
+    <h1>Dashboard admin</h1>
+    <p>Kelola verifikasi akun, periksa klaim barang, dan catat serah terima di lingkungan Budi Luhur.</p>
+</section>
+<section class="admin-stats">
+    <div><small>Total laporan</small><strong>{{ stats.reports }}</strong></div>
+    <div><small>Klaim menunggu</small><strong>{{ stats.pending }}</strong></div>
+    <div><small>Barang dikembalikan</small><strong>{{ stats.returned }}</strong></div>
+    <div><small>Akun terdaftar</small><strong>{{ stats.users }}</strong></div>
+</section>
+<section class="admin-section" id="verifikasi-akun">
+    <div class="section-head">
+        <div>
+            <h2>Verifikasi akun mahasiswa</h2>
+            <p>{{ stats.pending_verification }} akun menunggu pemeriksaan. Periksa nama, NIM, fakultas, dan program studi sebelum mengambil keputusan.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Mahasiswa</th><th>NIM</th><th>Fakultas / Program Studi</th><th>Status verifikasi</th><th>Aksi</th></tr></thead>
+            <tbody>
+            {% for student in students %}
+                <tr>
+                    <td><strong>{{ student.full_name }}</strong><small>{{ student.email }}</small></td>
+                    <td>{{ student.nim }}</td>
+                    <td><strong>{{ student.faculty }}</strong><small>{{ student.program }}</small></td>
+                    <td><span class="status-dot {{ 'returned' if student.verification_status=='verified' else ('closed' if student.verification_status=='rejected' else 'claimed') }}">{{ {'pending':'Menunggu','verified':'Terverifikasi','rejected':'Ditolak'}.get(student.verification_status, 'Menunggu') }}</span></td>
+                    <td>
+                        <div class="form-actions admin-user-actions">
+                        {% if student.verification_status != 'verified' %}
+                            <form method="post" action="{{ url_for('admin.review_user', user_id=student.id, action='verify') }}" data-confirm="Verifikasi akun {{ student.full_name }} dengan NIM {{ student.nim }}?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">Verifikasi</button></form>
+                        {% endif %}
+                        {% if student.verification_status != 'rejected' %}
+                            <form method="post" action="{{ url_for('admin.review_user', user_id=student.id, action='reject') }}" data-confirm="Tolak verifikasi akun {{ student.full_name }}?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger" type="submit">Tolak</button></form>
+                        {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% else %}<tr><td colspan="5">Belum ada akun mahasiswa.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+<section class="admin-section">
+    <div class="section-head">
+        <div>
+            <h2>Klaim masuk</h2>
+            <p>Periksa bukti sebelum menyetujui.</p>
+        </div>
+    </div>{% for claim in claims %}<article class="claim-card">
+        <div class="claim-top">
+            <div>{% if report_photo_url(claim.report) %}<img class="admin-item-thumb" src="{{ report_photo_url(claim.report) }}" alt="Foto {{ claim.report.title }}" loading="lazy">{% endif %}<span class="status-dot {{ claim.status }}">{{
+                    {'pending':'Menunggu','approved':'Disetujui','rejected':'Ditolak','completed':'Selesai'}.get(claim.status,claim.status)
+                    }}</span>
+                <h3>{{ claim.report.title }}</h3>
+                <p class="muted">Pengaju: {{ claim.claimant.full_name }} · NIM {{ claim.claimant.nim }} · {{
+                    claim.claimant.faculty }}</p>
+            </div><small>{{ claim.created_at.strftime('%d %b %Y %H:%M') }}</small>
+        </div>
+        <div class="proof-box"><strong>Bukti kepemilikan yang diajukan</strong>
+            <p>{{ claim.proof }}</p><strong>Ciri rahasia yang disimpan pelapor</strong>
+            <p>{{ claim.report.private_detail or 'Pelapor belum mengisi ciri rahasia.' }}</p>
+        </div>{% if claim.status=='pending' %}<div class="form-actions">
+            <form method="post" action="{{ url_for('admin.review_claim', claim_id=claim.id, action='reject') }}"
+                data-confirm="Tolak klaim ini?"><input type="hidden" name="csrf_token"
+                    value="{{ csrf_token() }}"><button class="btn btn-danger" type="submit">Tolak klaim</button></form>
+            <form method="post" action="{{ url_for('admin.review_claim', claim_id=claim.id, action='approve') }}"
+                data-confirm="Setujui klaim setelah bukti diperiksa?"><input type="hidden" name="csrf_token"
+                    value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">Setujui klaim</button>
+            </form>
+        </div>{% elif claim.status=='approved' %}<form method="post"
+            action="{{ url_for('admin.mark_returned', report_id=claim.report_id) }}"
+            data-confirm="Konfirmasi barang sudah diserahkan kepada pemilik?"><input type="hidden" name="csrf_token"
+                value="{{ csrf_token() }}"><button class="btn btn-primary" type="submit">Catat barang sudah
+                dikembalikan</button></form>{% endif %}
+    </article>{% else %}<div class="empty-state compact">
+        <h3>Belum ada klaim</h3>
+        <p>Klaim mahasiswa akan muncul di sini.</p>
+    </div>{% endfor %}
+</section>
+<section class="admin-section">
+    <div class="section-head">
+        <div>
+            <h2>Semua laporan</h2>
+            <p>Daftar laporan yang masuk ke sistem.</p>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Barang</th>
+                    <th>Jenis</th>
+                    <th>Pelapor</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>{% for report in reports %}<tr>
+                    <td>{% if report_photo_url(report) %}<img class="admin-item-thumb" src="{{ report_photo_url(report) }}" alt="Foto {{ report.title }}" loading="lazy">{% endif %}<strong>{{ report.title }}</strong><small>{{ report.category }} · {{ report.location }}</small></td>
+                    <td>{{ 'Hilang' if report.kind=='lost' else 'Temuan' }}</td>
+                    <td>{{ report.owner.full_name }}</td>
+                    <td><span class="status-dot {{ report.status }}">{{ {'open':'Aktif','claimed':'Menunggu
+                            klaim','returned':'Dikembalikan','closed':'Ditutup'}.get(report.status,report.status)
+                            }}</span></td>
+                    <td><a class="text-link" href="{{ url_for('reports.detail', report_id=report.id) }}">Detail →</a>
+                    </td>
+                </tr>{% else %}<tr>
+                    <td colspan="5">Belum ada laporan.</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</section>{% endblock %}

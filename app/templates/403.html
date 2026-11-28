@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Akses ditolak — BLTrace{% endblock %}{% block content %}<section
+    class="empty-state error-page">
+    <div>403</div>
+    <h1>Akses dibatasi</h1>
+    <p>Kamu tidak memiliki izin untuk membuka halaman ini.</p><a class="btn btn-primary"
+        href="{{ url_for('reports.index') }}">Kembali ke beranda</a>
+</section>{% endblock %}

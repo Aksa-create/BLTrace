@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block title %}Profil — BLTrace{% endblock %}{% block content %}<section
+    class="page-heading"><span class="eyebrow">AKUN PENGGUNA</span>
+    <h1>Profil mahasiswa</h1>
+    <p>Informasi akun dan riwayat laporan terdaftar di BLTrace.</p>
+</section>
+<div class="profile-card">
+    <div class="profile-avatar">{{ current_user.full_name[0]|upper }}</div>
+    <div class="profile-info"><span class="status-dot {{ 'returned' if current_user.verification_status=='verified' else ('closed' if current_user.verification_status=='rejected' else 'claimed') }}">{{ {'verified':'Terverifikasi','pending':'Belum diverifikasi','rejected':'Verifikasi ditolak'}.get(current_user.verification_status, 'Belum diverifikasi') }}</span>
+        <h2>{{ current_user.full_name }}</h2>
+        <p>{{ current_user.email }}</p>
+        <div class="profile-grid">
+            <div><small>NIM</small><strong>{{ current_user.nim }}</strong></div>
+            <div><small>Fakultas</small><strong>{{ current_user.faculty }}</strong></div>
+            <div><small>Program studi</small><strong>{{ current_user.program }}</strong></div>
+            <div><small>Peran</small><strong>{{ 'Administrator' if current_user.role=='admin' else 'Mahasiswa'
+                    }}</strong></div>
+        </div>
+    </div>
+</div>
+<section class="admin-section"><div class="section-head"><div><h2>Laporan saya</h2><p>Daftar laporan yang dibuat oleh akun ini.</p></div><a class="text-link" href="{{ url_for('reports.create') }}">+ Buat laporan</a></div>
+<div class="report-grid">{% for report in current_user.reports|sort(attribute='created_at', reverse=true) %}<article class="report-card"><div class="report-card-top"><span class="kind-pill {{ report.kind }}">{{ 'Barang hilang' if report.kind=='lost' else 'Barang temuan' }}</span><span class="status-dot {{ report.status }}">{{ {'open':'Aktif','claimed':'Menunggu klaim','returned':'Dikembalikan','closed':'Ditutup'}.get(report.status,report.status) }}</span></div><div class="report-illustration {{ report.kind }}">{% if report_photo_url(report) %}<img src="{{ report_photo_url(report) }}" alt="Foto {{ report.title }}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="photo-fallback" hidden>◇</span>{% else %}<span class="photo-fallback">◇</span>{% endif %}</div><div class="report-content"><span class="category-label">{{ report.category }}</span><h3><a href="{{ url_for('reports.detail', report_id=report.id) }}">{{ report.title }}</a></h3><p>{{ report.description|truncate(90) }}</p><a class="card-link" href="{{ url_for('reports.detail', report_id=report.id) }}">Lihat detail →</a></div></article>{% else %}<div class="empty-state"><h3>Belum ada laporan</h3><p>Laporan yang kamu buat akan muncul di sini.</p></div>{% endfor %}</div>
+</section>{% endblock %}

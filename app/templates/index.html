@@ -1,0 +1,80 @@
+{% extends 'base.html' %}{% block title %}BLTrace — Budi Luhur Trace{% endblock %}{% block content %}
+<section class="hero">
+    <div class="hero-copy"><span class="eyebrow">BUDI LUHUR TRACE · LOST. TRACED. RETURNED.</span>
+        <h1>Barang hilang di kampus?<br><span>Lacak dan temukan kembali.</span></h1>
+        <p>Platform terpusat civitas academica Universitas Budi Luhur untuk melaporkan barang hilang dan temuan secara aman, cepat, dan terverifikasi.</p>
+        <div class="hero-actions"><a class="btn btn-primary"
+                href="{{ url_for('reports.create') if current_user.is_authenticated else url_for('auth.login') }}">+
+                Buat laporan</a><a class="btn btn-light" href="#laporan">Cari barang</a></div>
+    </div>
+    <div class="hero-art">
+        <div class="art-circle circle-one"></div>
+        <div class="art-circle circle-two"></div>
+        <div class="floating-card">
+            <div class="item-icon">⌕</div>
+            <div><strong>Ketemu? Kembalikan.</strong><small>Proses klaim yang lebih aman</small></div><span
+                class="spark">✦</span>
+        </div>
+        <div class="hero-stat"><strong>1 tempat</strong><small>untuk semua laporan</small></div>
+    </div>
+</section>
+<section class="stats-grid">
+    <div class="stat-card"><span class="stat-icon lost-icon">↗</span>
+        <div><strong>{{ total_lost }}</strong><span>Laporan kehilangan aktif</span></div>
+    </div>
+    <div class="stat-card"><span class="stat-icon found-icon">⌕</span>
+        <div><strong>{{ total_found }}</strong><span>Barang temuan aktif</span></div>
+    </div>
+    <div class="stat-card"><span class="stat-icon returned-icon">✓</span>
+        <div><strong>{{ total_returned }}</strong><span>Barang dikembalikan</span></div>
+    </div>
+</section>
+<section id="laporan" class="section-head">
+    <div><span class="eyebrow">PAPAN INFORMASI</span>
+        <h2>Temukan laporan</h2>
+        <p>Gunakan filter untuk mempersempit pencarianmu.</p>
+    </div><a class="text-link"
+        href="{{ url_for('reports.create') if current_user.is_authenticated else url_for('auth.login') }}">Laporkan
+        barang <span>↗</span></a>
+</section>
+<form class="filter-panel" method="get" action="{{ url_for('reports.index') }}"><label
+        class="search-field"><span>⌕</span><input name="q" value="{{ q }}"
+            placeholder="Cari nama barang, deskripsi, lokasi..."></label><select name="kind">
+        <option value="">Semua jenis</option>
+        <option value="lost" {% if kind=='lost' %}selected{% endif %}>Barang hilang</option>
+        <option value="found" {% if kind=='found' %}selected{% endif %}>Barang temuan</option>
+    </select><select name="category">
+        <option value="">Semua kategori</option>{% for c in categories %}<option value="{{ c }}" {% if category==c
+            %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select><select name="status">
+        <option value="open" {% if status=='open' %}selected{% endif %}>Aktif</option>
+        <option value="claimed" {% if status=='claimed' %}selected{% endif %}>Menunggu klaim</option>
+        <option value="returned" {% if status=='returned' %}selected{% endif %}>Dikembalikan</option>
+        <option value="all" {% if status=='all' %}selected{% endif %}>Semua status</option>
+    </select><button class="btn btn-primary" type="submit">Cari</button></form>
+<section class="report-grid">{% for report in reports %}<article class="report-card">
+        <div class="report-card-top"><span class="kind-pill {{ report.kind }}">{{ 'Barang hilang' if report.kind=='lost'
+                else 'Barang temuan' }}</span><span class="status-dot {{ report.status }}">{{
+                {'open':'Aktif','claimed':'Menunggu
+                klaim','returned':'Dikembalikan','closed':'Ditutup'}.get(report.status,report.status) }}</span></div>
+        <div class="report-illustration {{ report.kind }}">{% if report_photo_url(report) %}<img src="{{ report_photo_url(report) }}" alt="Foto {{ report.title }}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="photo-fallback" hidden>◇</span>{% else %}<span class="photo-fallback">◇</span>{% endif %}</div>
+        <div class="report-content"><span class="category-label">{{ report.category }}</span>
+            <h3><a href="{{ url_for('reports.detail', report_id=report.id) }}">{{ report.title }}</a></h3>
+            <p>{{ report.description|truncate(100) }}</p>
+            <div class="report-meta"><span>⌖ {{ report.location }}</span><span>◷ {{ report.occurred_at.replace('T',' ')
+                    }}</span></div><a class="card-link"
+                href="{{ url_for('reports.detail', report_id=report.id) }}">Lihat detail <span>→</span></a>
+        </div>
+    </article>{% else %}<div class="empty-state">
+        <div>⌕</div>
+        <h3>Belum ada laporan yang cocok</h3>
+        <p>Coba ubah kata kunci atau filter pencarian.</p>
+    </div>{% endfor %}</section>
+<section class="safety-banner">
+    <div class="safety-icon">✓</div>
+    <div>
+        <h3>Utamakan verifikasi, bukan sekadar pengakuan.</h3>
+        <p>Detail rahasia barang tidak ditampilkan ke publik. Bukti kepemilikan diperiksa oleh pengelola BLTrace sebelum serah terima dicatat.</p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Daftar — BLTrace{% endblock %}
+{% block content %}
+<section class="auth-layout register-layout">
+  <div class="auth-aside"><span class="eyebrow">GABUNG BLTRACE</span>
+    <h1>Mulai dari laporan kecil, bantu barang kembali.</h1>
+    <p>Buat akun untuk mengelola laporan, memantau pelacakan, dan mengajukan klaim barang.</p>
+    <div class="auth-note">ⓘ Akun mahasiswa akan diverifikasi oleh pengelola BLTrace.</div>
+  </div>
+  <div class="form-card">
+    <h2>Buat akun mahasiswa</h2>
+    <p class="muted">Gunakan data fiktif saat demo.</p>
+    <form method="post" class="stack-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Nama lengkap<input name="full_name" required maxlength="120" placeholder="Nama sesuai identitas"></label>
+      <label>NIM<input name="nim" required maxlength="40" placeholder="Nomor induk mahasiswa"></label>
+      <div class="form-row">
+        <label>Fakultas<select id="faculty" name="faculty" required>
+            <option value="">Pilih fakultas terlebih dahulu</option>{% for faculty in faculties %}<option
+              value="{{ faculty }}">{{ faculty }}</option>{% endfor %}
+          </select></label>
+        <label>Program studi<select id="program" name="program" required disabled>
+            <option value="">Pilih fakultas terlebih dahulu</option>
+          </select></label>
+      </div>
+      <label>Email<input type="email" name="email" required autocomplete="email" placeholder="nama@email.com"></label>
+      <label>Password <span class="field-hint">minimal 8 karakter</span><input type="password" name="password" required
+          minlength="8" autocomplete="new-password" placeholder="Buat password"></label>
+      <button class="btn btn-primary full" type="submit">Buat akun</button>
+    </form>
+    <p class="form-bottom">Sudah punya akun? <a href="{{ url_for('auth.login') }}">Masuk</a></p>
+  </div>
+</section>
+<script id="faculty-program-data" type="application/json">{{ faculty_programs|tojson }}</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const faculty = document.getElementById('faculty');
+    const program = document.getElementById('program');
+    const mapping = JSON.parse(document.getElementById('faculty-program-data').textContent);
+    function updatePrograms() {
+      program.replaceChildren();
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = faculty.value ? 'Pilih program studi' : 'Pilih fakultas terlebih dahulu';
+      program.appendChild(placeholder);
+      const choices = mapping[faculty.value] || [];
+      program.disabled = choices.length === 0;
+      choices.forEach((name) => { const option = document.createElement('option'); option.value = name; option.textContent = name; program.appendChild(option); });
+    }
+    faculty.addEventListener('change', updatePrograms);
+    updatePrograms();
+  });
+</script>
+{% endblock %}

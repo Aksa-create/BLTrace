@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block title %}Tidak ditemukan — BLTrace{% endblock %}{% block content %}<section
+    class="empty-state error-page">
+    <div>⌕</div>
+    <h1>Halaman tidak ditemukan</h1>
+    <p>Halaman yang kamu cari mungkin sudah dipindahkan.</p><a class="btn btn-primary"
+        href="{{ url_for('reports.index') }}">Kembali ke beranda</a>
+</section>{% endblock %}

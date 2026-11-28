@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 90" fill="none" role="img" aria-label="BLTrace — Budi Luhur Trace (Dark Mode)">
+  <title>BLTrace — Budi Luhur Trace (Dark)</title>
+  <defs>
+    <linearGradient id="darkBLGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F8CFF"/>
+      <stop offset="50%" stop-color="#245BDB"/>
+      <stop offset="100%" stop-color="#123B99"/>
+    </linearGradient>
+    <linearGradient id="darkLGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="darkOrbitGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#63D8FF"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+    <linearGradient id="darkPinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ── 1. Monogram Symbol (kiri) ── -->
+  <g id="brand-symbol" transform="translate(4, 5) scale(0.9)">
+    <!-- Huruf B -->
+    <path d="M18 16 C18 13.79 19.79 12 22 12 H37 C44.73 12 51 17.37 51 24 C51 28.2 48.6 31.84 44.9 33.85 C50.1 35.8 54 40.4 54 46 C54 53.73 47.73 60 40 60 H22 C19.79 60 18 58.21 18 56 Z" fill="url(#darkBLGrad)"/>
+    <!-- B Inner Negative Spaces (warna gelap sesuai dark theme #101C35) -->
+    <path d="M28 20 H36 C38.76 20 41 21.79 41 24 C41 26.21 38.76 28 36 28 H28 Z" fill="#101C35"/>
+    <path d="M28 36 H38 C41.31 36 44 38.69 44 42 C44 45.31 41.31 48 38 48 H28 Z" fill="#101C35"/>
+
+    <!-- Huruf L -->
+    <path d="M47 30 C47 28.9 47.9 28 49 28 H58 C59.1 28 60 28.9 60 30 V68 C60 70.21 61.79 72 64 72 H82 C84.21 72 86 73.79 86 76 C86 78.21 84.21 80 82 80 H53 C49.69 80 47 77.31 47 74 Z" fill="url(#darkLGrad)"/>
+
+    <!-- Pin Lokasi -->
+    <g transform="translate(68, 14)">
+      <path d="M12 0 C5.37 0 0 5.37 0 12 C0 19.5 9.8 28.5 11.2 29.7 C11.66 30.1 12.34 30.1 12.8 29.7 C14.2 28.5 24 19.5 24 12 C24 5.37 18.63 0 12 0 Z" fill="url(#darkPinGrad)"/>
+      <circle cx="12" cy="11" r="4.5" fill="#FFFFFF"/>
+    </g>
+
+    <!-- Orbit Garis Pelacakan Cyan -->
+    <path d="M8 68 C12 79 38 88 64 79 C78 74 88 63 92 50 C94.2 42.8 90 34 83 30" 
+          stroke="url(#darkOrbitGrad)" 
+          stroke-width="5" 
+          stroke-linecap="round" 
+          fill="none"/>
+    <circle cx="8" cy="68" r="3.5" fill="#63D8FF"/>
+  </g>
+
+  <!-- ── 2. Wordmark & Typography (kanan) ── -->
+  <g id="brand-text" transform="translate(96, 0)">
+    <!-- "BL" in Pure White -->
+    <text x="0" y="44" font-family="'Manrope', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="38" font-weight="800" fill="#FFFFFF" letter-spacing="-1.2">BL</text>
+    <!-- "Trace" in Trace Cyan -->
+    <text x="56" y="44" font-family="'Manrope', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="38" font-weight="800" fill="#63D8FF" letter-spacing="-0.8">Trace</text>
+    
+    <!-- Subtitle: BUDI LUHUR TRACE -->
+    <text x="2" y="61" font-family="'Manrope', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10.5" font-weight="700" fill="#E2E8F0" letter-spacing="3.4">BUDI LUHUR TRACE</text>
+    
+    <!-- Garis pemisah & Tagline -->
+    <line x1="2" y1="71" x2="22" y2="71" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="28" y="74" font-family="'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="9.5" font-weight="500" fill="#94A3B8" letter-spacing="0.8">Lost. Traced. Returned.</text>
+  </g>
+</svg>

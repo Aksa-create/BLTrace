@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+{% block title %}{{ report.title }} — BLTrace{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+    <a href="{{ url_for('reports.index') }}">Beranda</a> / Detail laporan
+</div>
+<section class="detail-layout">
+    <div class="detail-main">
+        <div class="detail-art {{ report.kind }}">
+            <span class="kind-pill {{ report.kind }}">{{ 'Barang hilang' if report.kind=='lost' else 'Barang temuan' }}</span>
+            {% if report_photo_url(report) %}
+                <img class="detail-photo" src="{{ report_photo_url(report) }}" alt="Foto {{ report.title }}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+                <div class="big-item" hidden>◇</div>
+            {% else %}
+                <div class="big-item">◇</div>
+            {% endif %}
+            <span class="art-caption">{{ report.title }}</span>
+        </div>
+        <div class="detail-copy">
+            <div class="detail-title-row">
+                <div>
+                    <span class="category-label">{{ report.category }}</span>
+                    <h1>{{ report.title }}</h1>
+                </div>
+                <span class="status-dot {{ report.status }}">{{ {'open':'Aktif','claimed':'Menunggu klaim','returned':'Dikembalikan','closed':'Ditutup'}.get(report.status, report.status) }}</span>
+            </div>
+            <p class="detail-description">{{ report.description }}</p>
+            <div class="detail-facts">
+                <div>
+                    <span>⌖</span>
+                    <div>
+                        <small>Lokasi kejadian / temuan</small>
+                        <strong>{{ report.location }}</strong>
+                    </div>
+                </div>
+                <div>
+                    <span>◷</span>
+                    <div>
+                        <small>Waktu kejadian</small>
+                        <strong>{{ report.occurred_at.replace('T',' ') }}</strong>
+                    </div>
+                </div>
+                <div>
+                    <span>◉</span>
+                    <div>
+                        <small>Warna / ciri umum</small>
+                        <strong>{{ report.color }}</strong>
+                    </div>
+                </div>
+                {% if report.kind == 'found' and report.storage_location %}
+                <div>
+                    <span>🏛</span>
+                    <div>
+                        <small>Lokasi penyimpanan</small>
+                        <strong>{{ report.storage_location }}</strong>
+                    </div>
+                </div>
+                {% endif %}
+                <div>
+                    <span>♙</span>
+                    <div>
+                        <small>Dilaporkan oleh</small>
+                        <strong>{{ report.owner.full_name }}</strong>
+                        <small class="muted">{{ 'Pengelola Kampus' if report.owner.role=='admin' else 'Mahasiswa' }} · {{ report.owner.faculty }}</small>
+                    </div>
+                </div>
+                <div>
+                    <span>📅</span>
+                    <div>
+                        <small>Tanggal laporan dibuat</small>
+                        <strong>{{ report.created_at.strftime('%d %b %Y, %H:%M') }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            {% if not current_user.is_authenticated or current_user.id != report.owner_id %}
+            <div class="detail-contact-box">
+                <div class="detail-contact-info">
+                    <strong>
+                        {% if report.kind == 'lost' %}
+                            Menemukan barang ini atau punya informasi?
+                        {% else %}
+                            Barang ini milik Anda?
+                        {% endif %}
+                    </strong>
+                    <p class="muted">
+                        {% if report.kind == 'lost' %}
+                            Hubungi pemilik barang secara langsung dan aman untuk mengonfirmasi penemuan.
+                        {% else %}
+                            Hubungi penemu barang untuk mencocokkan informasi dan serah terima.
+                        {% endif %}
+                    </p>
+                </div>
+                {% if existing_conversation %}
+                <a class="btn btn-primary detail-chat-btn" href="{{ url_for('messaging.chat', conversation_id=existing_conversation.id) }}">
+                    <span class="btn-icon">✉</span> {{ 'Hubungi Pemilik Barang' if report.kind == 'lost' else 'Hubungi Penemu Barang' }}
+                </a>
+                {% else %}
+                <a class="btn btn-primary detail-chat-btn" href="{{ url_for('messaging.start', report_id=report.id) }}">
+                    <span class="btn-icon">✉</span> {{ 'Hubungi Pemilik Barang' if report.kind == 'lost' else 'Hubungi Penemu Barang' }}
+                </a>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="detail-owner-banner">
+                <span class="owner-icon">ℹ</span>
+                <div>
+                    <strong>Laporan Milik Anda</strong>
+                    <p class="muted">Pengguna lain yang menemukan atau mengenali barang ini dapat menghubungi Anda langsung dari halaman ini.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="privacy-note">
+                🔒 <div>
+                    <strong>Privasi & Keamanan Dijaga</strong>
+                    <p>Komunikasi dilakukan melalui fitur Pesan internal BLTrace tanpa perlu membagikan kontak pribadi atau media sosial.</p>
+                </div>
+            </div>
+
+            {% if current_user.is_authenticated and (current_user.id==report.owner_id or current_user.role=='admin') %}
+            <div class="form-actions">
+                <a class="btn btn-light" href="{{ url_for('reports.edit', report_id=report.id) }}">Edit laporan</a>
+                <form method="post" action="{{ url_for('reports.delete', report_id=report.id) }}" data-confirm="Yakin ingin menghapus laporan ini?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-danger" type="submit">Hapus</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <aside class="detail-sidebar">
+        {% if not current_user.is_authenticated or current_user.id != report.owner_id %}
+        <div class="side-card side-contact-card">
+            <h3>Hubungi Langsung</h3>
+            <p class="muted">
+                {% if report.kind == 'lost' %}
+                    Kirim pesan langsung ke pemilik barang untuk berkoordinasi secara privat.
+                {% else %}
+                    Kirim pesan ke penemu untuk koordinasi pengembalian barang.
+                {% endif %}
+            </p>
+            {% if existing_conversation %}
+            <a class="btn btn-primary full" href="{{ url_for('messaging.chat', conversation_id=existing_conversation.id) }}">
+                <span>✉</span> {{ 'Hubungi Pemilik Barang' if report.kind == 'lost' else 'Hubungi Penemu Barang' }}
+            </a>
+            {% else %}
+            <a class="btn btn-primary full" href="{{ url_for('messaging.start', report_id=report.id) }}">
+                <span>✉</span> {{ 'Hubungi Pemilik Barang' if report.kind == 'lost' else 'Hubungi Penemu Barang' }}
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="side-card">
+            <h3>{{ 'Ajukan klaim resmi' if report.kind=='found' else 'Status laporan' }}</h3>
+            {% if report.status=='returned' %}
+                <p class="muted">Barang ini sudah dicatat telah dikembalikan.</p>
+            {% elif not current_user.is_authenticated %}
+                <p class="muted">Login terlebih dahulu untuk mengajukan klaim atau mengirim pesan.</p>
+                <a class="btn btn-light full" href="{{ url_for('auth.login', next=request.path) }}">Login untuk melanjutkan</a>
+            {% elif current_user.id==report.owner_id %}
+                <p class="muted">Ini laporan milik akunmu. Pantau status dan pesan masuk melalui menu Pesan.</p>
+            {% elif my_claim and my_claim.status in ['pending','approved','completed'] %}
+                <p class="muted">Klaim kamu: <strong>{{ {'pending':'Menunggu pemeriksaan','approved':'Disetujui','completed':'Selesai'}.get(my_claim.status,my_claim.status) }}</strong></p>
+            {% elif report.kind!='found' %}
+                <p class="muted">Ini laporan kehilangan. Jika kamu menemukan barang yang cocok, hubungi pemilik barang atau buat laporan barang temuan.</p>
+                <a class="btn btn-light full" href="{{ url_for('reports.create') }}">Buat laporan temuan</a>
+            {% elif report.status=='open' %}
+                <form method="post" action="{{ url_for('reports.claim', report_id=report.id) }}" class="stack-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label>Bukti kepemilikan
+                        <textarea name="proof" required minlength="10" rows="4" placeholder="Jelaskan ciri khusus barang yang hanya pemiliknya ketahui..."></textarea>
+                    </label>
+                    <p class="field-hint">Bukti ini hanya dapat dilihat admin yang memeriksa klaim.</p>
+                    <button class="btn btn-light full" type="submit">Kirim klaim ke admin</button>
+                </form>
+            {% else %}
+                <p class="muted">Laporan sedang dalam proses klaim.</p>
+            {% endif %}
+            <div class="side-divider"></div>
+            <small class="muted">Laporan dibuat {{ report.created_at.strftime('%d %b %Y') }}</small>
+        </div>
+        <div class="side-card">
+            <h3>Panduan Aman</h3>
+            <ul class="safe-list">
+                <li>Gunakan chat internal BLTrace untuk perlindungan privasi.</li>
+                <li>Cocokkan ciri barang yang spesifik sebelum serah terima.</li>
+                <li>Ambil atau serahkan barang di tempat umum kampus yang aman.</li>
+            </ul>
+        </div>
+    </aside>
+</section>
+{% if matching %}
+<section class="matching-section">
+    <span class="eyebrow">REKOMENDASI SISTEM</span>
+    <h2>Laporan yang mungkin cocok</h2>
+    <p class="muted">Pencocokan sederhana berdasarkan kategori, warna, dan lokasi. Ini hanya rekomendasi, bukan bukti kepemilikan.</p>
+    <div class="match-list">
+        {% for candidate, score in matching %}
+        <a class="match-row" href="{{ url_for('reports.detail', report_id=candidate.id) }}">
+            <span class="match-icon">⌕</span>
+            <span>
+                <strong>{{ candidate.title }}</strong>
+                <small>{{ candidate.category }} · {{ candidate.location }}</small>
+            </span>
+            <span class="match-score">{{ 'Kecocokan tinggi' if score>=4 else 'Perlu diperiksa' }} →</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

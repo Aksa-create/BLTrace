@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+instance/*.db
+.pytest_cache/
+app/static/uploads/items/*
+!app/static/uploads/items/.gitkeep

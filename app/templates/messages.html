@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Pesan — BLTrace{% endblock %}
+{% block content %}
+<section class="messages-page">
+    <div class="messages-heading">
+        <div>
+            <span class="eyebrow">BLTRACE DIRECT</span>
+            <h1>Pesan</h1>
+            <p class="muted">Berkomunikasi secara aman antar civitas kampus tanpa membagikan kontak pribadi.</p>
+        </div>
+    </div>
+    <div class="messenger-shell {% if active %}has-active-chat{% endif %}">
+        <aside class="conversation-list">
+            <div class="conv-list-header">
+                <h2>Percakapan Anda</h2>
+                {% if conversations %}
+                <span class="conv-badge">{{ conversations|length }}</span>
+                {% endif %}
+            </div>
+            {% if conversations %}
+                <div class="conv-scroll">
+                {% for c in conversations %}
+                    {% set other = c.user_two if c.user_one_id == current_user.id else c.user_one %}
+                    <a class="conversation-row {% if active and active.id == c.id %}selected{% endif %}" href="{{ url_for('messaging.chat', conversation_id=c.id) }}">
+                        <span class="chat-avatar">{{ other.full_name[:1]|upper }}</span>
+                        <div class="conversation-meta">
+                            <div class="conv-top-row">
+                                <strong class="conv-user-name">{{ other.full_name }}</strong>
+                                <time class="conv-time">{{ c.last_message_at.strftime('%H:%M') }}</time>
+                            </div>
+                            <div class="conv-report-tag {{ c.report.kind }}">
+                                <span class="tag-pill {{ c.report.kind }}">{{ 'Hilang' if c.report.kind == 'lost' else 'Temuan' }}</span>
+                                <span class="tag-title">{{ c.report.title }}</span>
+                            </div>
+                            <div class="conv-preview">
+                                <span class="conv-last-text">
+                                    {% if c.messages %}
+                                        {{ c.messages[-1].body }}
+                                    {% else %}
+                                        <em>Belum ada pesan</em>
+                                    {% endif %}
+                                </span>
+                                {% if unread.get(c.id, 0) %}
+                                    <span class="unread-count">{{ unread[c.id] }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+                </div>
+            {% else %}
+                <div class="inbox-empty">
+                    <span class="empty-icon">✉</span>
+                    <strong>Belum ada percakapan</strong>
+                    <p>Mulai komunikasi dengan menekan tombol kontak di halaman detail laporan barang.</p>
+                    <a class="btn btn-primary" href="{{ url_for('reports.index') }}">Jelajahi Laporan</a>
+                </div>
+            {% endif %}
+        </aside>
+
+        <section class="chat-panel">
+            {% if active %}
+                {% set other = active.user_two if active.user_one_id == current_user.id else active.user_one %}
+                <header class="chat-header">
+                    <a class="chat-back" href="{{ url_for('messaging.inbox') }}" title="Kembali ke daftar pesan">‹</a>
+                    <span class="chat-avatar">{{ other.full_name[:1]|upper }}</span>
+                    <div class="chat-header-info">
+                        <strong>{{ other.full_name }}</strong>
+                        <span class="chat-user-sub">{{ 'Pengelola Kampus' if other.role == 'admin' else 'Mahasiswa' }} · {{ other.faculty }}</span>
+                    </div>
+                </header>
+
+                <div class="chat-context-banner">
+                    <div class="context-desc">
+                        <span class="kind-pill {{ active.report.kind }}">{{ 'Barang Hilang' if active.report.kind == 'lost' else 'Barang Temuan' }}</span>
+                        <span class="context-title">{{ active.report.title }}</span>
+                        <small class="context-loc">Lokasi: {{ active.report.location }}</small>
+                    </div>
+                    <a class="context-action-btn" href="{{ url_for('reports.detail', report_id=active.report_id) }}">Detail Barang →</a>
+                </div>
+
+                <div class="chat-safety">
+                    🔒 Percakapan ini privat antar pihak terkait laporan "{{ active.report.title }}".
+                </div>
+
+                <div class="chat-messages" id="chatMessages" data-updates="{{ url_for('messaging.updates', conversation_id=active.id) }}" data-me="{{ current_user.id }}">
+                    {% if not messages %}
+                        <div class="chat-empty-callout" id="chatEmptyCallout">
+                            <span>💬</span>
+                            <p>Belum ada pesan dalam percakapan ini.<br>Kirim pesan pertamamu untuk memulai percakapan!</p>
+                        </div>
+                    {% endif %}
+                    {% for m in messages %}
+                        <div class="message-line {% if m.sender_id == current_user.id %}mine{% endif %}" data-message-id="{{ m.id }}">
+                            <div class="message-bubble">
+                                <span class="bubble-body">{{ m.body }}</span>
+                                <small class="bubble-time">{{ m.created_at.strftime('%H:%M') }}</small>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    <div id="latest"></div>
+                </div>
+
+                <form class="chat-compose" id="chatComposeForm" method="post" action="{{ url_for('messaging.send', conversation_id=active.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input name="body" id="chatInput" maxlength="2000" required autocomplete="off" placeholder="Tulis pesan ke {{ other.full_name.split()[0] }}..." aria-label="Tulis pesan">
+                    <button class="send-button" id="sendBtn" type="submit" aria-label="Kirim pesan">
+                        <span class="send-icon">➤</span>
+                    </button>
+                </form>
+            {% else %}
+                <div class="chat-placeholder">
+                    <span class="placeholder-icon">✉</span>
+                    <h2>Pilih percakapan</h2>
+                    <p>Pilih salah satu percakapan di samping untuk melihat pesan, atau buka halaman detail laporan untuk menghubungi pemilik/penemu barang.</p>
+                    <a class="btn btn-light" href="{{ url_for('reports.index') }}">Jelajahi Laporan Barang</a>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}

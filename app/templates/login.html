@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block title %}Masuk — BLTrace{% endblock %}{% block content %}<section
+    class="auth-layout">
+    <div class="auth-aside"><span class="eyebrow">SELAMAT DATANG DI BLTRACE</span>
+        <h1>Semoga barangmu segera kembali.</h1>
+        <p>Masuk untuk membuat laporan, melacak status barang, dan mengajukan klaim.</p>
+        <div class="auth-note">🔒 Identitasmu aman dan tidak ditampilkan ke publik.</div>
+    </div>
+    <div class="form-card">
+        <h2>Masuk akun</h2>
+        <p class="muted">Gunakan email dan password akunmu.</p>
+        <form method="post" class="stack-form"><input type="hidden" name="csrf_token"
+                value="{{ csrf_token() }}"><label>Email<input type="email" name="email" required autocomplete="email"
+                    placeholder="nama@email.com"></label><label>Password<input type="password" name="password" required
+                    autocomplete="current-password" placeholder="Masukkan password"></label><button
+                class="btn btn-primary full" type="submit">Masuk</button></form>
+        <p class="form-bottom">Belum punya akun? <a href="{{ url_for('auth.register') }}">Daftar di sini</a></p>
+        <div class="demo-box"><strong>Akun demo untuk presentasi</strong><br>Admin: admin@campuslost.test /
+            AdminDemo123!<br>Mahasiswa: mahasiswa@campuslost.test / DemoMahasiswa123!</div>
+    </div>
+</section>{% endblock %}
