@@ -56,7 +56,7 @@
                 <h3>{{ claim.report.title }}</h3>
                 <p class="muted">Pengaju: {{ claim.claimant.full_name }} · NIM {{ claim.claimant.nim }} · {{
                     claim.claimant.faculty }}</p>
-            </div><small>{{ claim.created_at.strftime('%d %b %Y %H:%M') }}</small>
+            </div><small>{{ claim.created_at|wib('%d %b %Y %H:%M') }}</small>
         </div>
         <div class="proof-box"><strong>Bukti kepemilikan yang diajukan</strong>
             <p>{{ claim.proof }}</p><strong>Ciri rahasia yang disimpan pelapor</strong>
@@ -79,7 +79,7 @@
         <p>Klaim mahasiswa akan muncul di sini.</p>
     </div>{% endfor %}
 </section>
-<section class="admin-section">
+<section class="admin-section" id="semua-laporan">
     <div class="section-head">
         <div>
             <h2>Semua laporan</h2>

@@ -1,30 +1,71 @@
 {% extends 'base.html' %}
 {% block title %}{{ 'Edit laporan' if report else 'Buat laporan' }} — BLTrace{% endblock %}
 {% block content %}
-<section class="page-heading"><span class="eyebrow">LAPORAN BARANG</span><h1>{{ 'Perbarui laporan' if report else 'Buat laporan baru' }}</h1><p>Isi informasi sejelas mungkin. Jangan masukkan ciri rahasia barang pada deskripsi publik.</p></section>
-<form class="form-card wide-form stack-form" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <div class="form-row"><label>Jenis laporan<select name="kind" id="report-kind" required><option value="lost" {% if report and report.kind=='lost' %}selected{% endif %}>Saya kehilangan barang</option><option value="found" {% if report and report.kind=='found' %}selected{% endif %}>Saya menemukan barang</option></select></label><label>Kategori<select name="category" required>{% for c in categories %}<option value="{{ c }}" {% if report and report.category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label></div>
-  <div class="form-row"><label>Nama barang<input name="title" required maxlength="120" value="{{ report.title if report else '' }}" placeholder="Contoh: Dompet hitam"></label><label>Warna/ciri umum<input name="color" required maxlength="60" value="{{ report.color if report else '' }}" placeholder="Contoh: Hitam"></label></div>
-  <div class="form-row"><label id="location-label">Lokasi {{ 'kehilangan' if not report or report.kind=='lost' else 'ditemukan' }}<input name="location" required maxlength="120" value="{{ report.location if report else '' }}" placeholder="Contoh: Kantin lantai 1"></label><label>Tanggal dan waktu kejadian<input type="datetime-local" name="occurred_at" required value="{{ report.occurred_at if report else '' }}"></label></div>
-  <label>Foto barang <span class="field-hint">Opsional · JPG, JPEG, PNG, WEBP · Maksimal 5 MB</span><input type="file" name="photo" id="photo-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><div class="photo-preview-wrap"><img id="photo-preview" class="photo-preview" alt="Preview foto barang" {% if report and report.image_filename and report_photo_url(report) %}src="{{ report_photo_url(report) }}"{% else %}hidden{% endif %}><p id="photo-preview-label" class="field-hint">{% if report and report.image_filename and report_photo_url(report) %}Foto saat ini. Pilih file baru jika ingin menggantinya.{% else %}Belum ada foto dipilih. Form tetap dapat dikirim tanpa foto.{% endif %}</p></div></label>
-  <label>Deskripsi publik<textarea name="description" required maxlength="2000" rows="4" placeholder="Jelaskan kondisi umum dan konteks kejadian...">{{ report.description if report else '' }}</textarea></label>
-  <div id="storage-location-field"><label>Lokasi penyimpanan barang <span class="field-hint">Khusus barang temuan, jika tersedia</span><input name="storage_location" maxlength="160" value="{{ report.storage_location if report and report.storage_location else '' }}" placeholder="Contoh: Dititipkan ke satpam gedung A"></label></div>
-  <label>Ciri rahasia untuk verifikasi klaim <span class="field-hint">Tidak ditampilkan ke publik</span><textarea name="private_detail" rows="3" maxlength="2000" placeholder="Contoh: isi dompet, stiker tersembunyi, ciri khusus...">{{ report.private_detail if report else '' }}</textarea></label>
-  <div class="form-actions"><a class="btn btn-light" href="{{ url_for('reports.detail', report_id=report.id) if report else url_for('reports.index') }}">Batal</a><button class="btn btn-primary" type="submit">{{ 'Simpan perubahan' if report else 'Publikasikan laporan' }}</button></div>
+<section class="page-heading"><span class="eyebrow">LAPORAN BARANG</span>
+  <h1>{{ 'Perbarui laporan' if report else 'Buat laporan baru' }}</h1>
+  <p>Isi informasi sejelas mungkin. Jangan masukkan ciri rahasia barang pada deskripsi publik.</p>
+</section>
+<form class="form-card wide-form stack-form" method="post" enctype="multipart/form-data"><input type="hidden"
+    name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-row"><label>Jenis laporan<select name="kind" id="report-kind" required>
+        <option value="lost" {% if report and report.kind=='lost' %}selected{% endif %}>Saya kehilangan barang</option>
+        <option value="found" {% if report and report.kind=='found' %}selected{% endif %}>Saya menemukan barang</option>
+      </select></label><label>Kategori<select name="category" required>{% for c in categories %}<option value="{{ c }}"
+          {% if report and report.category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label></div>
+  <div class="form-row"><label>Nama barang<input name="title" required maxlength="120"
+        value="{{ report.title if report else '' }}" placeholder="Contoh: Dompet hitam"></label><label>Warna/ciri
+      umum<input name="color" required maxlength="60" value="{{ report.color if report else '' }}"
+        placeholder="Contoh: Hitam"></label></div>
+  <div class="form-row"><label id="location-label">Lokasi {{ 'kehilangan' if not report or report.kind=='lost' else
+      'ditemukan' }}<input name="location" required maxlength="120" value="{{ report.location if report else '' }}"
+        placeholder="Contoh: Kantin lantai 1"></label><label>Tanggal dan waktu kejadian<input type="datetime-local"
+        name="occurred_at" required value="{{ report.occurred_at if report else '' }}"></label></div>
+  <div class="photo-upload-field">
+    <label for="photo-input">Foto barang <span class="field-hint">Opsional · JPG, JPEG, PNG, WEBP · Maksimal 5
+        MB</span></label>
+    <input type="file" name="photo" id="photo-input" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+    <div class="photo-preview-wrap">
+      <img id="photo-preview" class="photo-preview" alt="Preview foto barang" {% if report and report_photo_url(report)
+        %} src="{{ report_photo_url(report) }}" {% else %} hidden {% endif %}>
+
+      <p id="photo-preview-label" class="field-hint">
+        {% if report and report_photo_url(report) %}
+        Foto saat ini. Pilih file baru jika ingin menggantinya.
+        {% else %}
+        Belum ada foto dipilih. Form tetap dapat dikirim tanpa foto.
+        {% endif %}
+      </p>
+    </div>
+  </div>
+  <label>Deskripsi publik<textarea name="description" required maxlength="2000" rows="4"
+      placeholder="Jelaskan kondisi umum dan konteks kejadian...">{{ report.description if report else '' }}</textarea></label>
+  <div id="storage-location-field"><label>Lokasi penyimpanan barang <span class="field-hint">Khusus barang temuan, jika
+        tersedia</span><input name="storage_location" maxlength="160"
+        value="{{ report.storage_location if report and report.storage_location else '' }}"
+        placeholder="Contoh: Dititipkan ke satpam gedung A"></label></div>
+  <label>Ciri rahasia untuk verifikasi klaim <span class="field-hint">Tidak ditampilkan ke publik</span><textarea
+      name="private_detail" rows="3" maxlength="2000"
+      placeholder="Contoh: isi dompet, stiker tersembunyi, ciri khusus...">{{ report.private_detail if report else '' }}</textarea></label>
+  <div class="form-actions"><a class="btn btn-light"
+      href="{{ url_for('reports.detail', report_id=report.id) if report else url_for('reports.index') }}">Batal</a><button
+      class="btn btn-primary" type="submit">{{ 'Simpan perubahan' if report else 'Publikasikan laporan' }}</button>
+  </div>
 </form>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const input = document.getElementById('photo-input'), preview = document.getElementById('photo-preview'), label = document.getElementById('photo-preview-label');
-  const kind = document.getElementById('report-kind'), storage = document.getElementById('storage-location-field'), locationLabel = document.getElementById('location-label');
-  input.addEventListener('change', () => {
-    const file = input.files && input.files[0];
-    if (!file) { label.textContent = 'Belum ada foto baru dipilih.'; return; }
-    if (file.size > 5 * 1024 * 1024) { input.value = ''; label.textContent = 'Ukuran foto melebihi 5 MB. Pilih foto lain.'; return; }
-    if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { input.value = ''; label.textContent = 'Format harus JPG, PNG, atau WEBP.'; return; }
-    preview.src = URL.createObjectURL(file); preview.hidden = false; label.textContent = file.name + ' · ' + (file.size / 1024 / 1024).toFixed(2) + ' MB';
+  document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('photo-input'), preview = document.getElementById('photo-preview'), label = document.getElementById('photo-preview-label');
+    const kind = document.getElementById('report-kind'), storage = document.getElementById('storage-location-field'), locationLabel = document.getElementById('location-label');
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file) { label.textContent = 'Belum ada foto baru dipilih.'; return; }
+      if (file.size > 5 * 1024 * 1024) { input.value = ''; label.textContent = 'Ukuran foto melebihi 5 MB. Pilih foto lain.'; return; }
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      const extension = (file.name.split('.').pop() || '').toLowerCase();
+      if ((file.type && !allowedTypes.includes(file.type)) || !['jpg', 'jpeg', 'png', 'webp'].includes(extension)) { input.value = ''; label.textContent = 'Format harus JPG, PNG, atau WEBP.'; return; }
+      preview.src = URL.createObjectURL(file); preview.hidden = false; label.textContent = file.name + ' · ' + (file.size / 1024 / 1024).toFixed(2) + ' MB';
+    });
+    function updateStorage() { storage.hidden = kind.value !== 'found'; locationLabel.childNodes[0].textContent = kind.value === 'found' ? 'Lokasi ditemukan' : 'Lokasi kehilangan'; }
+    kind.addEventListener('change', updateStorage); updateStorage();
   });
-  function updateStorage() { storage.hidden = kind.value !== 'found'; locationLabel.childNodes[0].textContent = kind.value === 'found' ? 'Lokasi ditemukan' : 'Lokasi kehilangan'; }
-  kind.addEventListener('change', updateStorage); updateStorage();
-});
 </script>
 {% endblock %}

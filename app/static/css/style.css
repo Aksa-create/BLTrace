@@ -2583,3 +2583,39 @@ input[type=file] {
         gap: 14px;
     }
 }
+
+/* Reliable, accessible item-photo upload control */
+.photo-upload-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.photo-upload-field > label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.photo-upload-field input[type="file"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px dashed #b8c7e2;
+  border-radius: 12px;
+  background: #f8faff;
+  color: #243451;
+  box-sizing: border-box;
+}
+.photo-preview-wrap {
+  min-width: 0;
+}
+.photo-preview {
+  display: block;
+  width: min(100%, 420px);
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #eef3fb;
+}
+.photo-preview[hidden] { display: none !important; }

@@ -20,6 +20,9 @@ def create_app(config_class=Config):
 
     app.config.from_object(config_class)
 
+    from app.utils import to_wib
+    app.jinja_env.filters["wib"] = to_wib
+
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
     db.init_app(app)

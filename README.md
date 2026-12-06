@@ -98,3 +98,24 @@ Foto disimpan di `app/static/uploads/items/`, sedangkan database menyimpan nama 
 3. Kirim pesan dari kedua akun; pesan baru muncul otomatis setelah polling.
 4. Pastikan akun ketiga yang bukan peserta percakapan tidak dapat membuka URL chat atau endpoint pembaruan.
 5. Uji tampilan pada viewport mobile.
+
+
+## Catatan pembaruan
+
+### Upload foto laporan
+- Form laporan menggunakan `multipart/form-data`.
+- Foto opsional menerima JPG/JPEG, PNG, dan WEBP dengan batas 5 MB.
+- Nama file disimpan menggunakan UUID agar nama asli file tidak dipakai sebagai path.
+- Untuk pengembangan lokal, foto disimpan pada `app/static/uploads/items/`.
+- Pada deployment serverless seperti Vercel, filesystem aplikasi tidak bersifat persisten. Agar foto tetap tersedia setelah deployment/restart, gunakan object storage (misalnya layanan penyimpanan berkas eksternal) dan konfigurasi kredensialnya melalui environment variables. Perubahan ini belum menghubungkan provider cloud karena kredensial penyimpanan tidak disertakan.
+
+### Otorisasi
+- Navigasi admin dipisahkan dari navigasi mahasiswa.
+- Admin diarahkan ke dashboard, pengelolaan laporan, verifikasi akun, dan pesan.
+- Pembuatan laporan dan pengajuan klaim dibatasi untuk akun mahasiswa yang sudah terverifikasi.
+- Pemeriksaan role tetap dilakukan di sisi server, bukan hanya menyembunyikan menu.
+
+### Zona waktu
+- Timestamp sistem seperti `created_at`, `last_message_at`, dan waktu pesan disimpan sebagai UTC (naive UTC mengikuti skema database yang sudah ada).
+- Saat ditampilkan, timestamp tersebut dikonversi ke `Asia/Jakarta` (WIB).
+- `occurred_at` berasal dari input `datetime-local` pengguna, sehingga diperlakukan sebagai waktu lokal yang dimasukkan pengguna, bukan dikonversi ulang dari UTC.

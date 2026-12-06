@@ -6,6 +6,7 @@ from app import db
 from app.models import User
 from app.constants import FACULTIES, FACULTY_PROGRAMS
 from sqlalchemy import func
+from urllib.parse import urlsplit
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 @auth_bp.route("/register", methods=["GET", "POST"])
@@ -46,6 +47,7 @@ def register():
     return render_template("register.html", faculties=FACULTIES, faculty_programs=FACULTY_PROGRAMS)
 
 
+
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
@@ -55,7 +57,6 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
-        # Pencarian email tidak membedakan huruf besar/kecil
         user = User.query.filter(
             func.lower(User.email) == email
         ).first()
@@ -65,8 +66,14 @@ def login():
             flash("Berhasil login.", "success")
 
             next_url = request.args.get("next", "")
+            next_path = urlsplit(next_url).path
 
-            if next_url.startswith("/") and not next_url.startswith("//"):
+            # Jangan redirect ke endpoint logout atau URL eksternal.
+            if (
+                next_url.startswith("/")
+                and not next_url.startswith("//")
+                and next_path != url_for("auth.logout")
+            ):
                 return redirect(next_url)
 
             return redirect(url_for("reports.index"))
@@ -74,6 +81,7 @@ def login():
         flash("Email atau password salah.", "error")
 
     return render_template("login.html")
+
 
 
 @auth_bp.route("/logout", methods=["POST"])

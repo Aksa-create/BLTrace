@@ -3,6 +3,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, abort,
 from flask_login import login_required, current_user
 from app import db
 from app.models import Conversation, Message, Report
+from app.utils import to_wib
 
 messaging_bp = Blueprint("messaging", __name__, url_prefix="/messages")
 
@@ -19,6 +20,11 @@ def inbox():
 @messaging_bp.route("/start/<int:report_id>", methods=["GET", "POST"])
 @login_required
 def start(report_id):
+    if current_user.role != "student":
+        abort(403)
+    if not current_user.verified:
+        flash("Akun harus terverifikasi untuk memulai percakapan.", "error")
+        return redirect(url_for("reports.detail", report_id=report_id))
     report = db.get_or_404(Report, report_id)
     if report.owner_id == current_user.id:
         flash("Ini laporan milikmu. Pengguna lain dapat menghubungimu dari halaman ini.", "info")
@@ -79,7 +85,7 @@ def send(conversation_id):
                 "id": msg.id,
                 "sender_id": msg.sender_id,
                 "body": msg.body,
-                "time": msg.created_at.strftime("%H:%M")
+                "time": to_wib(msg.created_at, "%H:%M")
             }
         })
 
@@ -99,4 +105,4 @@ def updates(conversation_id):
             Message.read_at.is_(None)
         ).update({Message.read_at: datetime.utcnow()}, synchronize_session=False)
         db.session.commit()
-    return jsonify([{"id": m.id, "sender_id": m.sender_id, "body": m.body, "time": m.created_at.strftime("%H:%M")} for m in rows])
+    return jsonify([{"id": m.id, "sender_id": m.sender_id, "body": m.body, "time": to_wib(m.created_at, "%H:%M")} for m in rows])

@@ -26,7 +26,7 @@
                         <div class="conversation-meta">
                             <div class="conv-top-row">
                                 <strong class="conv-user-name">{{ other.full_name }}</strong>
-                                <time class="conv-time">{{ c.last_message_at.strftime('%H:%M') }}</time>
+                                <time class="conv-time">{{ c.last_message_at|wib('%H:%M') }}</time>
                             </div>
                             <div class="conv-report-tag {{ c.report.kind }}">
                                 <span class="tag-pill {{ c.report.kind }}">{{ 'Hilang' if c.report.kind == 'lost' else 'Temuan' }}</span>
@@ -94,7 +94,7 @@
                         <div class="message-line {% if m.sender_id == current_user.id %}mine{% endif %}" data-message-id="{{ m.id }}">
                             <div class="message-bubble">
                                 <span class="bubble-body">{{ m.body }}</span>
-                                <small class="bubble-time">{{ m.created_at.strftime('%H:%M') }}</small>
+                                <small class="bubble-time">{{ m.created_at|wib('%H:%M') }}</small>
                             </div>
                         </div>
                     {% endfor %}

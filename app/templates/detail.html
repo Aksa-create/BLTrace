@@ -68,7 +68,7 @@
                     <span>📅</span>
                     <div>
                         <small>Tanggal laporan dibuat</small>
-                        <strong>{{ report.created_at.strftime('%d %b %Y, %H:%M') }}</strong>
+                        <strong>{{ report.created_at|wib('%d %b %Y, %H:%M') }}</strong>
                     </div>
                 </div>
             </div>
@@ -179,7 +179,7 @@
                 <p class="muted">Laporan sedang dalam proses klaim.</p>
             {% endif %}
             <div class="side-divider"></div>
-            <small class="muted">Laporan dibuat {{ report.created_at.strftime('%d %b %Y') }}</small>
+            <small class="muted">Laporan dibuat {{ report.created_at|wib('%d %b %Y') }}</small>
         </div>
         <div class="side-card">
             <h3>Panduan Aman</h3>
